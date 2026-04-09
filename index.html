@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Chat</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f0f0f0;
+      text-align: center;
+    }
+
+    #chat {
+      width: 300px;
+      height: 300px;
+      border: 1px solid #ccc;
+      overflow-y: auto;
+      margin: 10px auto;
+      padding: 10px;
+      background: white;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      width: 200px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>💬 Simple Chat</h2>
+
+<input id="name" placeholder="Your Name"><br>
+<input id="room" placeholder="Room Code"><br>
+<button onclick="join()">Join Chat</button>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="Message">
+<button onclick="send()">Send</button>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+var config = {
+  apiKey: "AIzaSyD4H1VOX9i08GAQPz1jVOgrZAhksZpd9M0",
+  authDomain: "chat-26-4ccd5.firebaseapp.com",
+  databaseURL: "https://chat-26-4ccd5-default-rtdb.firebaseio.com/",
+  projectId: "chat-26-4ccd5"
+};
+
+firebase.initializeApp(config);
+
+var name = "";
+var room = "";
+
+// JOIN
+function join(){
+  name = document.getElementById("name").value;
+  room = document.getElementById("room").value;
+
+  if(!name || !room){
+    alert("Enter name & room");
+    return;
+  }
+
+  document.getElementById("chat").innerHTML = "";
+
+  firebase.database().ref("rooms/" + room).off();
+
+  firebase.database().ref("rooms/" + room).on("child_added", snap=>{
+    var data = snap.val();
+
+    var div = document.createElement("div");
+    div.innerHTML = "<b>" + data.name + ":</b> " + data.msg;
+
+    document.getElementById("chat").appendChild(div);
+  });
+
+  alert("Joined chat ✅");
+}
+
+// SEND
+function send(){
+  var msg = document.getElementById("msg").value;
+
+  if(!msg){
+    alert("Enter message");
+    return;
+  }
+
+  firebase.database().ref("rooms/" + room).push({
+    name: name,
+    msg: msg
+  });
+
+  document.getElementById("msg").value = "";
+}
+</script>
+
+</body>
+</html>
